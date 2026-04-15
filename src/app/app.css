@@ -1,15 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Reset global */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Body global */
 body {
   font-family: 'Poppins', sans-serif;
+  background-color: #ffffff;
+  color: #111827; /* gris foncé propre */
+  line-height: 1.5;
+}
+
+/* Smooth rendering */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Optional: better buttons reset */
+button {
+  font-family: inherit;
+}
+
+/* Optional: links reset */
+a {
+  text-decoration: none;
+  color: inherit;
 }
