@@ -1,0 +1,51 @@
+<section id="produits" class="produits-section">
+  <div class="container">
+
+    <div class="section-header">
+      <p class="section-subtitle">Notre Collection</p>
+      <h2 class="section-title">Nos <span class="text-orange">Produits</span></h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="produits-grid">
+      @for (produit of produits; track produit.id) {
+        <div class="produit-card">
+
+          <div class="badge" [class.badge-out]="produit.stock === 0">
+            {{ produit.stock > 0 ? 'En stock' : 'Rupture' }}
+          </div>
+
+          <div class="produit-image">
+            <img [src]="getImageUrl(produit)"
+                 [alt]="produit.nom"
+                 (error)="onImageError(produit)">
+          </div>
+
+          <div class="produit-info">
+            <p class="produit-marque">{{ produit.marque }}</p>
+            <h3 class="produit-nom">{{ produit.nom }}</h3>
+            <p class="produit-desc">{{ produit.description }}</p>
+            <div class="produit-footer">
+              <span class="produit-prix">{{ produit.prix }} DT</span>
+              <button
+                class="btn-commander"
+                [disabled]="produit.stock === 0"
+                (click)="commander(produit)">
+                Commander
+              </button>
+            </div>
+          </div>
+
+        </div>
+      }
+    </div>
+
+  </div>
+</section>
+
+@if (showModal && selectedProduit) {
+  <app-commande-modal
+    [produit]="selectedProduit"
+    (close)="closeModal()">
+  </app-commande-modal>
+}

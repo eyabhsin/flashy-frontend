@@ -1,0 +1,29 @@
+<header [class.scrolled]="isScrolled" class="header">
+  <div class="header-container">
+
+    <div class="logo">
+      <span class="logo-text">FLA</span>
+      <span class="logo-accent">SHY</span>
+    </div>
+
+    <nav class="nav-desktop">
+      <a href="#accueil" class="nav-link">Accueil</a>
+      <a href="#produits" class="nav-link">Produits</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </nav>
+
+    <button class="burger" (click)="toggleMenu()" aria-label="Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+
+  <nav *ngIf="isMenuOpen" class="nav-mobile">
+    <a href="#accueil" class="nav-link-mobile" (click)="toggleMenu()">Accueil</a>
+    <a href="#produits" class="nav-link-mobile" (click)="toggleMenu()">Produits</a>
+    <a href="#contact" class="nav-link-mobile" (click)="toggleMenu()">Contact</a>
+  </nav>
+
+</header>

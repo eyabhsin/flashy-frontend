@@ -1,0 +1,55 @@
+<footer id="contact" class="footer">
+  <div class="footer-container">
+    
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <span class="logo-text">FLA</span>
+        <span class="logo-accent">SHY</span>
+      </div>
+      <p class="footer-description">
+        Votre destination premium pour les produits high-tech de qualité.
+      </p>
+    </div>
+
+    <div class="footer-contact">
+      <h3>Contactez-nous</h3>
+      <div class="contact-item">
+        <span class="contact-icon">📞</span>
+        <a href="tel:+21651655195" class="contact-link">+216 51 655 195</a>
+      </div>
+      <div class="contact-item">
+        <span class="contact-icon">✉️</span>
+        <a href="mailto:contact@flashy.tn" class="contact-link">contact@flashy.tn</a>
+      </div>
+    </div>
+
+    <div class="footer-social">
+      <h3>Suivez-nous</h3>
+      <div class="social-links">
+        <a [href]="whatsappLink" 
+           target="_blank" 
+           class="social-link whatsapp"
+           aria-label="WhatsApp">
+          📱 WhatsApp
+        </a>
+        <a [href]="facebookLink" 
+           target="_blank" 
+           class="social-link facebook"
+           aria-label="Facebook">
+          📘 Facebook
+        </a>
+        <a [href]="instagramLink" 
+           target="_blank" 
+           class="social-link instagram"
+           aria-label="Instagram">
+          📷 Instagram
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; {{ currentYear }} Flashy. Tous droits réservés.</p>
+  </div>
+</footer>

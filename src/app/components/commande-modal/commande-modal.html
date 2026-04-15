@@ -1,0 +1,109 @@
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    @if (isSuccess) {
+      <div class="success-screen">
+        <div class="success-icon">OK</div>
+        <h2 class="success-title">Commande passee !</h2>
+        <p class="success-msg">Merci <strong>{{ form.prenom }} {{ form.nom }}</strong> !</p>
+        <p class="success-num">Votre numero de commande :</p>
+        <p class="numero">{{ numeroCommande }}</p>
+        <p class="success-info">Nous vous contacterons au <strong>{{ form.telephone }}</strong> sous peu.</p>
+        <button class="btn-close" (click)="closeModal()">Fermer</button>
+      </div>
+    }
+
+    @if (!isSuccess) {
+      <div class="modal-header">
+        <h2 class="modal-title">Commander</h2>
+        <button class="btn-x" (click)="closeModal()">X</button>
+      </div>
+
+      <div class="produit-recap">
+        <span class="produit-recap-nom">{{ produit.nom }}</span>
+        <div style="text-align:right">
+          <div class="produit-recap-prix">{{ produit.prix }} DT</div>
+          @if (produit.fraisLivraison > 0) {
+            <div style="font-size:13px; color:#6b7280; font-weight:600">
+              + {{ produit.fraisLivraison }} DT livraison
+            </div>
+          }
+        </div>
+      </div>
+
+      <form class="modal-form" (ngSubmit)="submit()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom</label>
+            <input [(ngModel)]="form.nom" name="nom" placeholder="Votre nom" required>
+          </div>
+          <div class="form-group">
+            <label>Prenom</label>
+            <input [(ngModel)]="form.prenom" name="prenom" placeholder="Votre prenom" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Telephone</label>
+          <input [(ngModel)]="form.telephone" name="telephone" placeholder="ex: 55 123 456" required>
+        </div>
+
+        <div class="form-group">
+          <label>Gouvernorat</label>
+          <select [(ngModel)]="form.gouvernorat" name="gouvernorat" required>
+            <option value="" disabled selected>Choisir un gouvernorat</option>
+            @for (gouvernorat of gouvernoratsTunisie; track gouvernorat) {
+              <option [value]="gouvernorat">{{ gouvernorat }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Ville</label>
+          <input [(ngModel)]="form.ville" name="ville" placeholder="Votre ville" required>
+        </div>
+
+        <div class="form-group">
+          <label>Adresse</label>
+          <input [(ngModel)]="form.adresse" name="adresse" placeholder="Votre adresse complete" required>
+        </div>
+
+        <div class="form-group">
+          <label>Quantite</label>
+          <div class="qte-control">
+            <button type="button" (click)="decrement()">-</button>
+            <span>{{ form.quantite }}</span>
+            <button type="button" (click)="increment()">+</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Notes (optionnel)</label>
+          <textarea [(ngModel)]="form.notes" name="notes" placeholder="Instructions speciales..."></textarea>
+        </div>
+
+        <div class="total-line">
+          <div>
+            <div>Prix (x{{ form.quantite }}) :</div>
+            @if (produit.fraisLivraison > 0) {
+              <div style="font-size:13px; color:#6b7280">Frais de livraison :</div>
+            }
+            <div style="font-weight:900; color:#1f2937; margin-top:4px">Total :</div>
+          </div>
+          <div style="text-align:right">
+            <div>{{ produit.prix * form.quantite }} DT</div>
+            @if (produit.fraisLivraison > 0) {
+              <div style="font-size:13px; color:#6b7280">{{ produit.fraisLivraison }} DT</div>
+            }
+            <div class="total-prix">{{ (produit.prix * form.quantite) + produit.fraisLivraison }} DT</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="isLoading">
+          {{ isLoading ? 'Envoi en cours...' : 'Confirmer la commande' }}
+        </button>
+      </form>
+    }
+
+  </div>
+</div>

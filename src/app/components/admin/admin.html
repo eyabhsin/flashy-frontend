@@ -1,0 +1,348 @@
+<button class="burger-btn" (click)="sidebarOpen = !sidebarOpen">☰</button>
+
+<div class="sidebar-overlay" [class.visible]="sidebarOpen" (click)="sidebarOpen = false"></div>
+
+<div class="admin-layout">
+
+  <div class="sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-logo">Flashy Admin</div>
+    <div class="admin-user-sidebar">
+      <span class="user-icon">👤</span>
+      <span class="user-name">{{ username }}</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button [class.active]="page === 'commandes'" (click)="page = 'commandes'; sidebarOpen = false">
+        📦 Commandes
+      </button>
+      <button [class.active]="page === 'produits'" (click)="page = 'produits'; sidebarOpen = false">
+        🏷️ Produits
+      </button>
+      <button [class.active]="page === 'statistiques'" (click)="page = 'statistiques'; sidebarOpen = false">
+        📊 Statistiques
+      </button>
+      <button class="logout-btn" (click)="logout()">
+        🚪 Déconnexion
+      </button>
+    </nav>
+  </div>
+
+  <div class="admin-content">
+
+    @if (page === 'commandes') {
+      <div>
+        <div class="admin-header">
+          <h1>Gestion des Commandes</h1>
+          <button class="btn-refresh" (click)="chargerCommandes()">Actualiser</button>
+        </div>
+
+        <div class="admin-toolbar">
+          <input
+            class="search-input"
+            type="text"
+            placeholder="Chercher par nom, telephone, numero..."
+            [(ngModel)]="recherche"
+            (input)="appliquerFiltres()">
+          <div class="statut-filters">
+            @for (statut of statuts; track statut) {
+              <button
+                class="filter-btn"
+                [class.active]="filtreStatut === statut"
+                (click)="filtreStatut = statut; appliquerFiltres()">
+                {{ statut === 'TOUS' ? 'Tous' : statut.replace('_', ' ') }}
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (isLoading) {
+          <div class="loading">Chargement...</div>
+        }
+
+        @if (!isLoading && commandesFiltrees.length === 0) {
+          <div class="empty">Aucune commande trouvee.</div>
+        }
+
+        @if (!isLoading && commandesFiltrees.length > 0) {
+          <div class="table-wrapper">
+            <table class="commandes-table">
+              <thead>
+                <tr>
+                  <th>Numero</th>
+                  <th>Date</th>
+                  <th>Client</th>
+                  <th>Telephone</th>
+                  <th>Produit</th>
+                  <th>Total</th>
+                  <th>Statut</th>
+                  <th>Changer statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (cmd of commandesFiltrees; track cmd.id) {
+                  <tr class="commande-row" [class.expanded]="selectedCommandeId === cmd.id" (click)="toggleCommandeDetails(cmd.id)">
+                    <td class="numero">{{ cmd.numeroCommande }}</td>
+                    <td>{{ formatDate(cmd.createdAt) }}</td>
+                    <td>{{ cmd.client?.prenom }} {{ cmd.client?.nom }}</td>
+                    <td>{{ cmd.client?.telephone }}</td>
+                    <td>
+                      @for (ligne of cmd.lignesCommande; track ligne.id) {
+                        <div>{{ ligne.produit?.nom }} × {{ ligne.quantite }}</div>
+                      }
+                    </td>
+                    <td class="total">{{ cmd.total }} DT</td>
+                    <td>
+                      <span class="badge" [ngClass]="getBadgeClass(cmd.statut)">
+                        {{ cmd.statut.replace('_', ' ') }}
+                      </span>
+                    </td>
+                    <td>
+                      <select
+                        class="statut-select"
+                        title="Changer le statut"
+                        [(ngModel)]="cmd.statut"
+                        (click)="$event.stopPropagation()"
+                        (change)="changerStatut(cmd, cmd.statut)">
+                        <option value="EN_ATTENTE">En attente</option>
+                        <option value="CONFIRMEE">Confirmee</option>
+                        <option value="EN_LIVRAISON">En livraison</option>
+                        <option value="LIVREE">Livree</option>
+                        <option value="ANNULEE">Annulee</option>
+                        <option value="PAYEE">Payee</option>
+                        <option value="RETOUR">Retour</option>
+                      </select>
+                    </td>
+                  </tr>
+                  @if (selectedCommandeId === cmd.id) {
+                    <tr class="commande-details-row">
+                      <td colspan="8">
+                        <div class="commande-details-card">
+                          <div class="details-grid">
+                            <div class="detail-item">
+                              <span class="detail-label">Numero</span>
+                              <span>{{ cmd.numeroCommande }}</span>
+                            </div>
+                            <div class="detail-item">
+                              <span class="detail-label">Date</span>
+                              <span>{{ formatDate(cmd.createdAt) }}</span>
+                            </div>
+                            <div class="detail-item">
+                              <span class="detail-label">Client</span>
+                              <span>{{ cmd.client?.prenom }} {{ cmd.client?.nom }}</span>
+                            </div>
+                            <div class="detail-item">
+                              <span class="detail-label">Telephone</span>
+                              <span>{{ cmd.client?.telephone || 'Non renseigne' }}</span>
+                            </div>
+                            <div class="detail-item detail-item-full">
+                              <span class="detail-label">Adresse</span>
+                              <span>{{ formatAdresse(cmd) }}</span>
+                            </div>
+                            <div class="detail-item detail-item-full">
+                              <span class="detail-label">Produits</span>
+                              <div class="detail-products">
+                                @for (ligne of cmd.lignesCommande; track ligne.id) {
+                                  <div>{{ ligne.produit?.nom }} × {{ ligne.quantite }}</div>
+                                }
+                              </div>
+                            </div>
+                            <div class="detail-item">
+                              <span class="detail-label">Statut</span>
+                              <span>{{ cmd.statut.replace('_', ' ') }}</span>
+                            </div>
+                            <div class="detail-item">
+                              <span class="detail-label">Total</span>
+                              <span class="total">{{ cmd.total }} DT</span>
+                            </div>
+                            @if (cmd.notes) {
+                              <div class="detail-item detail-item-full">
+                                <span class="detail-label">Notes</span>
+                                <span>{{ cmd.notes }}</span>
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+
+    @if (page === 'produits') {
+      <div>
+        <div class="admin-header">
+          <h1>Gestion des Produits</h1>
+        </div>
+
+        <div class="produit-form">
+          <h2>{{ editMode ? 'Modifier le produit' : 'Ajouter un produit' }}</h2>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Nom du produit *</label>
+              <input [(ngModel)]="newProduit.nom" placeholder="Ex: iPhone 14">
+            </div>
+
+            <div class="form-field">
+              <label>Marque *</label>
+              <input [(ngModel)]="newProduit.marque" placeholder="Ex: Apple">
+            </div>
+
+            <div class="form-field">
+              <label>Prix (DT) *</label>
+              <input [(ngModel)]="newProduit.prix" type="number" placeholder="0">
+            </div>
+
+            <div class="form-field">
+              <label>Stock</label>
+              <input [(ngModel)]="newProduit.stock" type="number" placeholder="0">
+            </div>
+
+            <div class="form-field">
+              <label>Categorie</label>
+              <input [(ngModel)]="newProduit.categorie" placeholder="Ex: Electronique">
+            </div>
+
+            <div class="form-field">
+              <label>Frais de livraison (DT)</label>
+              <input [(ngModel)]="newProduit.fraisLivraison" type="number" placeholder="0">
+            </div>
+
+            <div class="form-field full-width">
+              <label>Image du produit</label>
+              <div class="file-input-wrapper">
+                <label class="file-label">
+                  Choisir une image
+                  <input type="file"
+                         (change)="onFileSelected($event)"
+                         accept="image/*"
+                         style="display: none">
+                </label>
+                <span class="file-name" *ngIf="selectedImageFile">
+                  {{ selectedImageFile.name }}
+                </span>
+                <span class="file-name" *ngIf="!selectedImageFile && newProduit.imageUrl">
+                  Image existante
+                </span>
+              </div>
+            </div>
+
+            <div class="form-field full-width">
+              <label>Description</label>
+              <textarea [(ngModel)]="newProduit.description" placeholder="Description detaillee du produit..." rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="image-preview-container" *ngIf="imagePreview">
+            <img [src]="imagePreview"
+                 class="image-preview"
+                 alt="Apercu de l'image selectionnee">
+            <button type="button" class="btn-remove-image" (click)="imagePreview = null; selectedImageFile = null">
+              Supprimer l'image
+            </button>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-ajouter" (click)="editMode ? modifierProduit() : ajouterProduit()">
+              {{ editMode ? 'Enregistrer' : 'Ajouter le produit' }}
+            </button>
+            @if (editMode) {
+              <button class="btn-annuler" (click)="annulerEdit()">Annuler</button>
+            }
+          </div>
+          @if (produitSuccess) {
+            <p class="success-msg">{{ produitSuccessMsg }}</p>
+          }
+        </div>
+
+        <div class="table-wrapper">
+          <table class="commandes-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Marque</th>
+                <th>Prix (DT)</th>
+                <th>Frais Livraison (DT)</th>
+                <th>Stock</th>
+                <th>Categorie</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of produits; track p.id) {
+                <tr>
+                  <td class="image-cell">
+                    <img [src]="getImageUrl(p)"
+                         class="product-thumbnail"
+                         [alt]="'Image du produit ' + p.nom"
+                         (error)="p.imageUrl = null">
+                  </td>
+                  <td>{{ p.id }}</td>
+                  <td>{{ p.nom }}</td>
+                  <td>{{ p.marque }}</td>
+                  <td class="total">{{ p.prix }} DT</td>
+                  <td class="total">{{ p.fraisLivraison ?? 0 }} DT</td>
+                  <td>{{ p.stock }}</td>
+                  <td>{{ p.categorie }}</td>
+                  <td>
+                    <button class="btn-edit" (click)="editerProduit(p)">Modifier</button>
+                    <button class="btn-delete" (click)="supprimerProduit(p.id)">Supprimer</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @if (page === 'statistiques') {
+      <div>
+        <div class="admin-header">
+          <h1>Statistiques</h1>
+          <button class="btn-refresh" (click)="chargerCommandes(); chargerProduits()">Actualiser</button>
+        </div>
+
+        <div class="stats-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Chiffre d'affaires total</span>
+            <span class="kpi-value">{{ getTotalCA() | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Commandes totales</span>
+            <span class="kpi-value">{{ commandes.length }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Panier moyen</span>
+            <span class="kpi-value">{{ getPanierMoyen() | number:'1.2-2' }} DT</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Commandes confirmées</span>
+            <span class="kpi-value">{{ getCountByStatut('CONFIRMEE') }}</span>
+          </div>
+        </div>
+
+        <div class="stats-charts-row">
+          <div class="chart-card">
+            <h3 class="chart-title">Commandes par statut</h3>
+            <canvas id="statutChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Produits les plus vendus</h3>
+            <canvas id="produitsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card chart-card-full">
+          <h3 class="chart-title">Chiffre d'affaires par jour</h3>
+          <canvas id="caChart"></canvas>
+        </div>
+      </div>
+    }
+  </div>
+</div>
